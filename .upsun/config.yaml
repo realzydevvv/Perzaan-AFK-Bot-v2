@@ -1,0 +1,28 @@
+applications:
+  afkbot:
+    source:
+      root: "/"
+    # mineflayer and minecraft-protocol require Node.js 22 or later.
+    type: "nodejs:24"
+    build:
+      # Skip the default npm install; the build hook installs from the lockfile.
+      flavor: none
+    hooks:
+      build: |
+        set -e
+        npm ci --omit=dev
+    web:
+      commands:
+        # index.js listens on $PORT, which Upsun provides.
+        start: "node index.js"
+      upstream:
+        socket_family: tcp
+        protocol: http
+      locations:
+        "/":
+          passthru: true
+
+routes:
+  "https://{default}/":
+    type: upstream
+    upstream: "afkbot:http"
